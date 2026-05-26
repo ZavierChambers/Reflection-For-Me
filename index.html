@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reflection for Me</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+<style>
+/* ─── RESET ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─── LIGHT THEME (default) ─────────────────────────────────── */
+:root,
+[data-theme="light"] {
+  --bg:          #f5f0e8;
+  --bg-card:     #ffffff;
+  --bg-card-alt: #ede6d6;
+  --bg-nav:      #ede6d6;
+  --bg-input:    #ede6d6;
+  --bg-input-focus: #ffffff;
+  --border:      #e0d5c0;
+  --border-mid:  #d4c9ad;
+  --ink:         #2c2416;
+  --ink-mid:     #4a3f2e;
+  --ink-soft:    #6b5d48;
+  --ink-faint:   #a0917a;
+  --rust:        #9b5e3c;
+  --rust-light:  #c07d57;
+  --gold:        #b8902a;
+  --gold-light:  #d4a843;
+  --sage:        #6b7c6a;
+  --sage-light:  #8fa08e;
+  --burgundy:    #6b3442;
+  --shadow:      rgba(44,36,22,0.12);
+  --shadow-deep: rgba(44,36,22,0.22);
+  --modal-bg:    rgba(44,36,22,0.55);
+  --noise-opacity: 0.035;
+  --card-gradient: linear-gradient(135deg, #ffffff 0%, #ede6d6 100%);
+  --toggle-icon: "☀︎";
+}
+
+/* ─── DARK THEME ─────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg:          #1a1510;
+  --bg-card:     #221d15;
+  --bg-card-alt: #2a2318;
+  --bg-nav:      #1e1912;
+  --bg-input:    #2a2318;
+  --bg-input-focus: #322a1e;
+  --border:      #3a3025;
+  --border-mid:  #4a3d2d;
+  --ink:         #e8dfc8;
+  --ink-mid:     #cfc3a8;
+  --ink-soft:    #a89880;
+  --ink-faint:   #6e5f4a;
+  --rust:        #c07d57;
+  --rust-light:  #d4956e;
+  --gold:        #c9a23a;
+  --gold-light:  #d4b04a;
+  --sage:        #7a9079;
+  --sage-light:  #8fa08e;
+  --burgundy:    #a0516a;
+  --shadow:      rgba(0,0,0,0.35);
+  --shadow-deep: rgba(0,0,0,0.5);
+  --modal-bg:    rgba(0,0,0,0.7);
+  --noise-opacity: 0.025;
+  --card-gradient: linear-gradient(135deg, #221d15 0%, #2a2318 100%);
+  --toggle-icon: "☾";
+}
+
+/* ─── BASE ──────────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Lora', Georgia, serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  line-height: 1.7;
+  font-size: 18px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ─── LAYOUT ────────────────────────────────────────────────── */
+.app-wrapper {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+}
+
+/* ─── NAV ───────────────────────────────────────────────────── */
+.tab-nav {
+  display: flex;
+  gap: 0;
+  background: var(--bg-nav);
+  border-bottom: 2px solid var(--border-mid);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(6px);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 14px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+  position: relative;
+  white-space: nowrap;
+}
+
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0; right: 0;
+  height: 2px;
+  background: var(--rust);
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active { color: var(--rust); }
+.tab-btn.active::after { transform: scaleX(1); }
+
+/* ─── THEME TOGGLE ──────────────────────────────────────────── */
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border-mid);
+  border-radius: 20px;
+  cursor: pointer;
+  padding: 5px 12px;
+  margin: 8px 10px;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+  border-color: var(--rust-light);
+  color: var(--rust);
+  background: var(--bg-input);
+}
+
+.theme-toggle-label {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ─── PAGES ─────────────────────────────────────────────────── */
+.page { display: none; padding-top: 40px; }
+.page.active { display: block; }
+
+/* ─── HEADER ────────────────────────────────────────────────── */
+.journal-header {
+  text-align: center;
+  padding: 48px 0 36px;
+}
+
+.journal-header::before {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-mid), transparent);
+  margin: 0 auto 24px;
+}
+
+.header-rule {
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-mid), transparent);
+  margin: 20px auto 0;
+}
+
+.journal-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.8rem, 7vw, 4.2rem);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.journal-subtitle {
+  margin-top: 12px;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.journal-scripture {
+  margin-top: 16px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--gold);
+  letter-spacing: 0.01em;
+}
+
+/* ─── DATE ──────────────────────────────────────────────────── */
+.date-section { margin-bottom: 36px; }
+
+.section-label {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.date-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.date-text {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-weight: 300;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  flex: 1;
+}
+
+.date-input {
+  font-family: 'Lora', Georgia, serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  background: var(--bg-input);
+  border: 1px solid var(--border-mid);
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: var(--rust-light);
+  background: var(--bg-input-focus);
+}
+
+.date-nav { display: flex; gap: 8px; }
+
+.date-nav-btn {
+  width: 34px; height: 34px;
+  border: 1px solid var(--border-mid);
+  background: var(--bg-input);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  transition: all 0.2s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.date-nav-btn:hover {
+  border-color: var(--rust-light);
+  color: var(--rust);
+  background: var(--bg-input-focus);
+}
+
+/* ─── DIVIDER ───────────────────────────────────────────────── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 32px 0 28px;
+}
+
+.section-divider::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border));
+}
+
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+
+.divider-text {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* ─── QUESTION CARDS ────────────────────────────────────────── */
+.question-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.question-card {
+  background: var(--card-gradient);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 2px 8px var(--shadow);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.question-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--border);
+  transition: background 0.2s ease;
+}
+
+.question-card.answered::before { background: var(--sage); }
+.question-card.checked::before  { background: var(--rust); }
+
+.question-card:hover {
+  box-shadow: 0 4px 16px var(--shadow-deep);
+  border-color: var(--border-mid);
+}
+
+.question-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.custom-checkbox {
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--border-mid);
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center; justify-content: center;
+  transition: all 0.2s ease;
+  margin-top: 2px;
+  background: var(--bg-card);
+}
+
+.custom-checkbox:hover {
+  border-color: var(--rust-light);
+  background: var(--bg-input-focus);
+}
+
+.custom-checkbox.active {
+  background: var(--rust);
+  border-color: var(--rust);
+}
+
+.check-icon {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.15s ease;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.custom-checkbox.active .check-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.question-text {
+  font-size: 1.12rem;
+  color: var(--ink-mid);
+  line-height: 1.55;
+  flex: 1;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.question-text:hover { color: var(--ink); }
+.question-card.checked .question-text { color: var(--ink-soft); }
+
+.reflection-textarea {
+  width: 100%;
+  min-height: 130px;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 0.92rem;
+  color: var(--ink);
+  line-height: 1.9;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 14px;
+  resize: vertical;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.3s ease;
+  font-style: italic;
+}
+
+.reflection-textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+
+.reflection-textarea:focus {
+  outline: none;
+  border-color: var(--sage-light);
+  background: var(--bg-input-focus);
+}
+
+/* ─── CLOSING ───────────────────────────────────────────────── */
+.closing-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 8px;
+}
+
+.closing-block {
+  background: var(--card-gradient);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 2px 8px var(--shadow);
+  transition: background 0.3s ease;
+}
+
+.closing-prompt {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--ink-mid);
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+.closing-prompt em {
+  display: block;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--ink-faint);
+  margin-top: 2px;
+  font-family: 'Lora', Georgia, serif;
+}
+
+.closing-textarea {
+  width: 100%;
+  min-height: 150px;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 1.08rem;
+  color: var(--ink);
+  line-height: 1.8;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+  resize: vertical;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.3s ease;
+}
+
+.closing-textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+
+.closing-textarea:focus {
+  outline: none;
+  border-color: var(--gold-light);
+  background: var(--bg-input-focus);
+}
+
+.title-textarea {
+  min-height: 64px !important;
+  font-size: 1.15rem !important;
+  font-style: normal;
+}
+
+/* ─── SAVE ──────────────────────────────────────────────────── */
+.save-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.save-btn {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: linear-gradient(135deg, var(--rust) 0%, var(--burgundy) 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 14px 36px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 14px rgba(155,94,60,0.35);
+}
+
+.save-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(155,94,60,0.45);
+}
+
+.save-btn:active { transform: translateY(0); }
+
+.save-msg {
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--sage);
+  flex: 1;
+}
+
+/* ─── STATS ─────────────────────────────────────────────────── */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--card-gradient);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 16px;
+  text-align: center;
+  box-shadow: 0 2px 8px var(--shadow);
+  transition: background 0.3s ease;
+}
+
+.stat-number {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--rust);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+
+/* ─── HISTORY ───────────────────────────────────────────────── */
+.history-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 180px;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--card-gradient);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 14px;
+  transition: border-color 0.2s, background 0.3s, color 0.3s;
+}
+
+.search-input:focus { outline: none; border-color: var(--rust-light); }
+
+.sort-select {
+  font-family: 'Lora', Georgia, serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  background: var(--card-gradient);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+
+.sort-select:focus { outline: none; border-color: var(--rust-light); }
+
+
+.history-list{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:12px;
+margin-top:18px;
+}
+
+
+.history-entry {
+  background: var(--card-gradient);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 5px var(--shadow);
+}
+
+.history-entry:hover {
+  box-shadow: 0 4px 14px var(--shadow-deep);
+  border-color: var(--border-mid);
+  transform: translateX(2px);
+}
+
+.entry-date-badge {
+  flex-shrink: 0;
+  text-align: center;
+  min-width: 56px;
+}
+
+.entry-month {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.entry-day {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 300;
+  color: var(--rust);
+  line-height: 1;
+}
+
+.entry-info { flex: 1; }
+
+.entry-preview {
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.entry-meta {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  margin-top: 4px;
+  letter-spacing: 0.04em;
+}
+
+.history-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-faint);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+/* ─── TRENDS ────────────────────────────────────────────────── */
+.trends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.trend-card {
+  background: var(--card-gradient);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  box-shadow: 0 2px 8px var(--shadow);
+  transition: background 0.3s ease;
+}
+
+.trend-label {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+
+.trend-value {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.trend-sub {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--ink-faint);
+  margin-top: 4px;
+}
+
+.question-frequency { margin-top: 20px; }
+
+.freq-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.freq-row:last-child { border-bottom: none; }
+
+.freq-question {
+  font-size: 0.86rem;
+  color: var(--ink-mid);
+  flex: 1;
+  line-height: 1.4;
+}
+
+.freq-bar-wrap {
+  width: 100px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.freq-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--rust), var(--rust-light));
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.freq-count {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  min-width: 28px;
+  text-align: right;
+}
+
+
+.history-entry{
+display:flex!important;
+flex-direction:column;
+align-items:flex-start;
+min-height:240px;
+padding:28px!important;
+border-radius:18px;
+}
+
+.entry-date-badge{
+width:100%;
+padding-bottom:16px;
+border-bottom:1px solid var(--border);
+margin-bottom:16px;
+}
+
+.entry-month{
+font-size:.95rem!important;
+}
+
+.entry-day{
+font-size:3.3rem!important;
+}
+
+.entry-preview{
+font-size:1.08rem!important;
+line-height:1.85!important;
+-webkit-line-clamp:6!important;
+}
+
+.entry-meta{
+font-size:.92rem!important;
+margin-top:auto;
+}
+
+.history-controls{
+margin-bottom:30px;
+}
+
+@media(max-width:700px){
+.history-list{
+grid-template-columns:1fr 1fr;
+}
+}
+
+@media(max-width:520px){
+.history-list{
+grid-template-columns:1fr;
+}
+.entry-day{
+font-size:2.8rem!important;
+}
+}
+
+
+.calendar-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:28px;
+padding:10px 0;
+}
+.calendar-month{
+font-family:'Cormorant Garamond',serif;
+font-size:2.4rem;
+}
+.calendar-arrow{
+border:none;
+background:var(--card-gradient);
+padding:14px 20px;
+border-radius:14px;
+cursor:pointer;
+font-size:1.3rem;
+}
+.calendar-weekday{
+text-align:center;
+padding:10px;
+font-size:.8rem;
+color:var(--ink-faint);
+letter-spacing:.1em;
+}
+.history-entry{
+display:flex!important;
+flex-direction:column;
+min-height:160px;
+padding:14px!important;
+border-radius:16px;
+}
+.calendar-empty{
+background:transparent;
+border:1px dashed var(--border);
+border-radius:16px;
+min-height:160px;
+}
+.entry-day{
+font-size:2rem!important;
+}
+.entry-preview{
+font-size:.92rem!important;
+line-height:1.6!important;
+-webkit-line-clamp:4!important;
+}
+@media(max-width:900px){
+.history-list{grid-template-columns:repeat(4,1fr);}
+}
+@media(max-width:700px){
+.history-list{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ─── BACKUP ────────────────────────────────────────────────── */
+.backup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.backup-btn {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 18px 20px;
+  border: 1.5px solid var(--border-mid);
+  border-radius: 8px;
+  background: var(--card-gradient);
+  color: var(--ink-mid);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px var(--shadow);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.backup-btn:hover {
+  border-color: var(--rust-light);
+  color: var(--rust);
+  box-shadow: 0 4px 14px var(--shadow-deep);
+  transform: translateY(-1px);
+}
+
+.backup-btn .btn-icon { font-size: 1.5rem; }
+
+.backup-btn.danger { border-color: var(--border-mid); color: var(--burgundy); }
+.backup-btn.danger:hover { border-color: var(--burgundy); }
+
+.backup-note {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: var(--card-gradient);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  transition: background 0.3s ease;
+}
+
+.import-input { display: none; }
+
+/* ─── GENTLE NOTICE ─────────────────────────────────────────── */
+.gentle-notice {
+  background: rgba(107,124,106,0.08);
+  border: 1px solid rgba(107,124,106,0.2);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--sage);
+  margin-bottom: 28px;
+  line-height: 1.65;
+}
+
+/* ─── MODAL ─────────────────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--modal-bg);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+  background: var(--bg);
+  border-radius: 14px;
+  max-width: 660px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px var(--shadow-deep);
+  padding: 36px 32px;
+  position: relative;
+  transition: background 0.3s ease;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px; right: 18px;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: var(--ink-faint);
+  transition: color 0.15s;
+}
+
+.modal-close:hover { color: var(--rust); }
+
+.modal-date {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-q-block { margin-bottom: 18px; }
+
+.modal-q-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--ink-mid);
+  margin-bottom: 6px;
+}
+
+.modal-q-label .tick { color: var(--rust); }
+
+.modal-q-answer {
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  padding-left: 18px;
+  line-height: 1.65;
+}
+
+.modal-closing-block {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-closing-label {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-mid);
+  margin-bottom: 8px;
+}
+
+.modal-closing-text {
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.modal-footer {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-delete-btn {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  background: none;
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  padding: 9px 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modal-delete-btn:hover {
+  color: var(--burgundy);
+  border-color: var(--burgundy);
+  background: rgba(107,52,66,0.06);
+}
+
+
+.question-card,.closing-block{
+border-radius:18px!important;
+box-shadow:0 10px 30px var(--shadow);
+}
+.reflection-textarea,.closing-textarea{
+font-size:1.05rem;
+border-radius:12px;
+padding:18px;
+box-shadow:inset 0 2px 10px rgba(0,0,0,.05);
+}
+.history-entry{padding:24px;}
+.entry-preview{font-size:1rem;line-height:1.8;}
+@media (max-width:520px){
+body{font-size:18px!important;}
+.question-text{font-size:1.08rem!important;}
+}
+
+
+/* ─── MOBILE + TABLET NATIVE FEEL ───────────────── */
+
+html{
+-webkit-text-size-adjust:100%;
+}
+
+body{
+padding-bottom:max(100px,env(safe-area-inset-bottom));
+overscroll-behavior-y:none;
+}
+
+.app-wrapper{
+max-width:900px;
+padding-left:max(18px,env(safe-area-inset-left));
+padding-right:max(18px,env(safe-area-inset-right));
+}
+
+.tab-nav{
+position:sticky;
+top:0;
+padding-top:env(safe-area-inset-top);
+overflow-x:auto;
+scrollbar-width:none;
+}
+
+.tab-nav::-webkit-scrollbar{
+display:none;
+}
+
+.tab-btn{
+min-height:58px;
+font-size:.95rem!important;
+}
+
+.save-btn,
+.backup-btn,
+.date-nav-btn,
+.calendar-arrow,
+.theme-toggle{
+min-height:52px;
+touch-action:manipulation;
+}
+
+.question-card,
+.closing-block,
+.history-entry{
+border-radius:22px!important;
+}
+
+.question-text{
+font-size:1.16rem!important;
+line-height:1.7;
+}
+
+.reflection-textarea,
+.closing-textarea{
+font-size:1.1rem!important;
+line-height:2!important;
+padding:22px!important;
+min-height:170px!important;
+}
+
+.search-input,
+.sort-select{
+min-height:56px;
+font-size:1rem;
+}
+
+.calendar-header{
+position:sticky;
+top:64px;
+z-index:20;
+padding:14px 0;
+background:var(--bg);
+backdrop-filter:blur(12px);
+}
+
+.calendar-month{
+font-size:2.8rem!important;
+}
+
+.calendar-arrow{
+width:56px;
+height:56px;
+border-radius:18px;
+}
+
+.calendar-weekday{
+font-size:.72rem;
+}
+
+.history-list{
+gap:10px!important;
+}
+
+.history-entry{
+min-height:140px!important;
+}
+
+.entry-preview{
+font-size:.95rem!important;
+}
+
+.modal-box{
+width:min(100vw,720px);
+max-height:92vh;
+border-radius:28px;
+padding:30px 22px;
+}
+
+.modal-close{
+font-size:2rem;
+padding:10px;
+}
+
+@media (max-width:900px){
+
+.question-grid{
+gap:22px;
+}
+
+.history-list{
+grid-template-columns:repeat(7, minmax(44px,1fr))!important;
+}
+
+.entry-preview{
+display:none;
+}
+
+.history-entry{
+min-height:88px!important;
+padding:12px!important;
+}
+
+.entry-day{
+font-size:1.9rem!important;
+}
+
+.calendar-empty{
+min-height:88px!important;
+}
+
+}
+
+@media (max-width:650px){
+
+.journal-title{
+font-size:3.2rem!important;
+}
+
+.date-display{
+flex-direction:column;
+align-items:flex-start;
+gap:18px;
+}
+
+.history-list{
+grid-template-columns:repeat(7,1fr)!important;
+}
+
+.entry-day{
+font-size:1.5rem!important;
+}
+
+.calendar-month{
+font-size:2.2rem!important;
+}
+
+.question-text{
+font-size:1.08rem!important;
+}
+
+}
+
+@media (pointer:coarse){
+
+button:active{
+transform:scale(.98);
+}
+
+input,
+textarea,
+select{
+font-size:16px!important;
+}
+
+}
+
+
+/* ─── PRINT ─────────────────────────────────────────────────── */
+@media print {
+  .tab-nav, .save-btn, .date-nav, .date-input { display: none !important; }
+  body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+  .question-card, .closing-block { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+  .app-wrapper { max-width: 100%; padding: 0; }
+}
+
+/* ─── ANIMATIONS ────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.save-success { animation: fadeIn 0.4s ease; }
+
+/* ─── SCROLLBAR ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-nav); }
+::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
+
+/* ─── RESPONSIVE ────────────────────────────────────────────── */
+@media (max-width: 520px) {
+  .tab-btn { font-size: 0.7rem; padding: 12px 4px; letter-spacing: 0.03em; }
+  .theme-toggle-label { display: none; }
+  .theme-toggle { padding: 5px 8px; margin: 8px 6px; }
+  .modal-box { padding: 24px 16px; }
+  .backup-grid { grid-template-columns: 1fr 1fr; }
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+}
+
+/* populated days larger than empty days */
+.calendar-empty{
+min-height:86px!important;
+transform:scale(.82);
+opacity:.55;
+padding:0!important;
+transition:.18s ease;
+}
+.calendar-empty>div{
+display:flex;
+align-items:center;
+justify-content:center;
+height:100%;
+font-size:.9rem;
+}
+.history-entry{
+min-height:190px!important;
+transform:scale(1);
+}
+.history-entry:hover{
+transform:translateY(-2px) scale(1.02)!important;
+}
+@media(max-width:650px){
+.calendar-empty{
+min-height:64px!important;
+transform:scale(.8);
+}
+.history-entry{
+min-height:120px!important;
+}
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showPage('today')">Today</button>
+  <button class="tab-btn" onclick="showPage('history')">History</button>
+  <button class="tab-btn" onclick="showPage('questions')">Questions</button>
+  <button class="tab-btn" onclick="showPage('backup')">Backup</button>
+  <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn" title="Toggle light/dark mode">
+    <span id="theme-icon">☾</span>
+    <span class="theme-toggle-label" id="theme-label">Dark</span>
+  </button>
+</nav>
+
+<div class="app-wrapper">
+
+<!-- ══ TODAY ════════════════════════════════════════════════════ -->
+<div id="page-today" class="page active">
+
+  <header class="journal-header">
+    <h1 class="journal-title">Reflection for Me</h1>
+    <p class="journal-subtitle">"A daily witness against the lie that nothing counted."</p>
+    <p class="journal-scripture">"Well done, good and faithful servant." — Matthew 25:21</p>
+    <div class="header-rule"></div>
+  </header>
+
+  <div class="gentle-notice" id="gentle-notice" style="display:none;">
+    Small days still count. You are collecting evidence of becoming.
+  </div>
+
+  <div class="date-section">
+    <span class="section-label">Today's Date</span>
+    <div class="date-display">
+      <div class="date-text" id="date-display-text"></div>
+      <div class="date-nav">
+        <button class="date-nav-btn" onclick="shiftDate(-1)" title="Previous day">‹</button>
+        <button class="date-nav-btn" onclick="shiftDate(1)" title="Next day">›</button>
+      </div>
+      <input type="date" class="date-input" id="date-picker" onchange="onDatePick()" />
+    </div>
+  </div>
+
+  <div class="section-divider"><span class="divider-text">Daily Reflection</span></div>
+
+  <div class="question-grid" id="question-grid"></div>
+
+  <div class="section-divider"><span class="divider-text">Closing Reflection</span></div>
+
+  <div class="closing-section">
+    <div class="closing-block">
+      <div class="closing-prompt">Give a short title for today</div>
+      <textarea class="closing-textarea title-textarea" id="close-title"
+        placeholder="Tiny Wins, Held It Together, Quiet Progress…"
+        oninput="autosave()"></textarea>
+    </div>
+
+    <div class="closing-block">
+      <div class="closing-prompt">Today counted because:</div>
+      <textarea class="closing-textarea" id="close-1"
+        placeholder="Even if only one small thing happened, name it here…"
+        oninput="autosave()"></textarea>
+    </div>
+  </div>
+
+  <div class="save-row">
+    <button class="save-btn" onclick="saveEntry()">Save This Reflection</button>
+    <span class="save-msg" id="save-msg"></span>
+  </div>
+
+</div>
+
+<!-- ══ HISTORY ═══════════════════════════════════════════════════ -->
+<div id="page-history" class="page">
+  <div class="journal-header">
+    <h1 class="journal-title">Your Evidence</h1>
+    <p class="journal-subtitle">Every entry is proof that you were here, and that it mattered.</p>
+    <div class="header-rule"></div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-number" id="stat-days">0</div>
+      <div class="stat-label">Days recorded</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="stat-checks">0</div>
+      <div class="stat-label">Questions answered yes</div>
+    </div>
+    
+    
+  </div>
+
+  <div class="section-divider"><span class="divider-text">Calendar of Evidence</span></div>
+
+  <div class="calendar-header">
+<button class="calendar-arrow" onclick="changeMonth(-1)">‹</button>
+<div class="calendar-month" id="calendar-month"></div>
+<button class="calendar-arrow" onclick="changeMonth(1)">›</button>
+</div>
+
+<div id="weekday-row" style="display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:10px">
+<div class="calendar-weekday">SUN</div>
+<div class="calendar-weekday">MON</div>
+<div class="calendar-weekday">TUE</div>
+<div class="calendar-weekday">WED</div>
+<div class="calendar-weekday">THU</div>
+<div class="calendar-weekday">FRI</div>
+<div class="calendar-weekday">SAT</div>
+</div>
+
+<div class="history-list" id="history-list"></div>
+
+
+  <div class="section-divider"><span class="divider-text">Reflection Patterns</span></div><div class="question-frequency" id="question-frequency"></div>
+</div>
+
+<!-- ══ QUESTIONS ══════════════════════════════════════════════════ -->
+<div id="page-questions" class="page">
+  <div class="journal-header">
+    <h1 class="journal-title">Your Questions</h1>
+    <p class="journal-subtitle">Shape your reflection around what matters most to you.</p>
+    <div class="header-rule"></div>
+  </div>
+
+  <div class="gentle-notice">
+    Add the questions you want to reflect on each day. Remove any that no longer serve you. Changes take effect immediately and carry forward to every future entry.
+  </div>
+
+  <div id="questions-list" style="display:flex;flex-direction:column;gap:14px;margin-bottom:28px;"></div>
+
+  <!-- Add new question form -->
+  <div class="closing-block" id="add-question-block" style="display:flex;gap:14px;align-items:flex-start;">
+    <textarea
+      id="new-question-input"
+      class="closing-textarea"
+      style="min-height:72px;flex:1;font-size:1rem;margin:0;"
+      placeholder="Type a new reflection question…"
+      rows="2"
+      onkeydown="handleQuestionKeydown(event)"
+    ></textarea>
+    <button
+      onclick="addCustomQuestion()"
+      style="
+        flex-shrink:0;
+        width:52px;height:52px;
+        border-radius:14px;
+        border:none;
+        background:linear-gradient(135deg,var(--rust),var(--burgundy));
+        color:#fff;
+        font-size:1.7rem;
+        line-height:1;
+        cursor:pointer;
+        box-shadow:0 3px 14px rgba(155,94,60,.35);
+        transition:all .2s;
+        display:flex;align-items:center;justify-content:center;
+      "
+      title="Add question"
+    >+</button>
+  </div>
+
+</div>
+
+<!-- ══ BACKUP ════════════════════════════════════════════════════ -->
+<div id="page-backup" class="page">
+  <div class="journal-header">
+    <h1 class="journal-title">Your Archive</h1>
+    <p class="journal-subtitle">Keep your evidence safe. It belongs to you.</p>
+    <div class="header-rule"></div>
+  </div>
+
+  <div class="backup-grid">
+    <button class="backup-btn" onclick="exportJSON()">
+      <span class="btn-icon">📤</span>
+      Export JSON
+      <span style="font-size:0.78rem; color:var(--ink-faint); font-weight:400;">All reflections as a file</span>
+    </button>
+    <button class="backup-btn" onclick="triggerImport()">
+      <span class="btn-icon">📥</span>
+      Import JSON
+      <span style="font-size:0.78rem; color:var(--ink-faint); font-weight:400;">Restore from backup</span>
+    </button>
+    <button class="backup-btn" onclick="printReflection()">
+      <span class="btn-icon">🖨</span>
+      Print Today
+      <span style="font-size:0.78rem; color:var(--ink-faint); font-weight:400;">For your physical journal</span>
+    </button>
+    <button class="backup-btn danger" onclick="confirmDelete()">
+      <span class="btn-icon">🗑</span>
+      Delete All History
+      <span style="font-size:0.78rem; color:var(--ink-faint); font-weight:400;">Cannot be undone</span>
+    </button>
+  </div>
+
+  <input type="file" class="import-input" id="import-file" accept=".json" onchange="importJSON(event)" />
+
+  <div class="backup-note">
+    Your reflections are stored entirely in your browser's local storage — they never leave your device.<br/>
+    Export regularly to keep a backup you own. Your words are evidence. Keep them safe.
+  </div>
+</div>
+
+</div><!-- /app-wrapper -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="entry-modal" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-content">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div id="modal-inner"></div>
+  </div>
+</div>
+
+<script>
+/* ─── QUESTIONS ─────────────────────────────────────────────── */
+const QUESTIONS_KEY = 'reflection_questions_v1';
+
+const DEFAULT_QUESTIONS = [
+  { id: 'q1',  text: 'Did I make one person\'s day lighter?' },
+  { id: 'q2',  text: 'Did I learn something today?' },
+  { id: 'q3',  text: 'Did I create something — private or public — for myself or someone else?' },
+  { id: 'q4',  text: 'Did I reach out to anyone?' },
+  { id: 'q5',  text: 'Did I offer wisdom, encouragement, or support?' },
+  { id: 'q6', text: 'Did I serve God through love or action?' },
+];
+
+function loadQuestions() {
+  try {
+    const saved = localStorage.getItem(QUESTIONS_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return DEFAULT_QUESTIONS.map(q => ({ ...q }));
+}
+
+function saveQuestions() {
+  localStorage.setItem(QUESTIONS_KEY, JSON.stringify(QUESTIONS));
+}
+
+let QUESTIONS = loadQuestions();
+
+const STORAGE_KEY = 'reflection_for_me_v1';
+const THEME_KEY   = 'reflection_theme_v1';
+
+let currentDate = todayStr();
+let db = loadDB();
+
+/* ─── THEME ─────────────────────────────────────────────────── */
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY) || 'light';
+  applyTheme(saved, false);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'light' ? 'dark' : 'light', true);
+}
+
+function applyTheme(theme, save) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const icon  = document.getElementById('theme-icon');
+  const label = document.getElementById('theme-label');
+  if (theme === 'dark') {
+    icon.textContent  = '☀︎';
+    label.textContent = 'Light';
+  } else {
+    icon.textContent  = '☾';
+    label.textContent = 'Dark';
+  }
+  if (save) localStorage.setItem(THEME_KEY, theme);
+}
+
+/* ─── DATE HELPERS ─────────────────────────────────────────── */
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function formatDateLong(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+}
+
+function shiftDate(delta) {
+  const [y, m, d] = currentDate.split('-').map(Number);
+  const nd = new Date(y, m - 1, d + delta);
+  currentDate = nd.toISOString().split('T')[0];
+  loadTodayPage();
+}
+
+function onDatePick() {
+  const v = document.getElementById('date-picker').value;
+  if (v) { currentDate = v; loadTodayPage(); }
+}
+
+/* ─── DB ─────────────────────────────────────────────────────── */
+function loadDB() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch(e) { return {}; }
+}
+
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+function getEntry(date) {
+  return db[date] || { checks: {}, answers: {}, closing: {} };
+}
+
+function setEntry(date, entry) {
+  db[date] = entry;
+  saveDB();
+}
+
+/* ─── NAVIGATION ─────────────────────────────────────────────── */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const tabs = { today: 0, history: 1, questions: 2, backup: 3 };
+  document.querySelectorAll('.tab-btn')[tabs[name]].classList.add('active');
+  if (name === 'history') { renderStats(); renderHistory(); renderTrends(); }
+  if (name === 'questions') { renderQuestionsPage(); }
+}
+
+/* ─── QUESTION GRID ──────────────────────────────────────────── */
+function buildQuestionGrid() {
+  const grid = document.getElementById('question-grid');
+  grid.innerHTML = '';
+  QUESTIONS.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'card-' + q.id;
+    card.innerHTML = `
+      <div class="question-header">
+        <div class="custom-checkbox" id="cb-${q.id}" onclick="toggleCheck('${q.id}')">
+          <span class="check-icon">✓</span>
+        </div>
+        <div class="question-text" onclick="toggleCheck('${q.id}')">${q.text}</div>
+      </div>
+      <textarea class="reflection-textarea" id="ans-${q.id}"
+        placeholder="Write anything — even a few words…"
+        oninput="onAnswerInput('${q.id}')"></textarea>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function loadTodayPage() {
+  document.getElementById('date-display-text').textContent = formatDateLong(currentDate);
+  document.getElementById('date-picker').value = currentDate;
+
+  const entry = getEntry(currentDate);
+
+  QUESTIONS.forEach(q => {
+    const cb      = document.getElementById('cb-' + q.id);
+    const ans     = document.getElementById('ans-' + q.id);
+    const checked = !!entry.checks[q.id];
+    const answer  = entry.answers[q.id] || '';
+
+    cb.classList.toggle('active', checked);
+    ans.value = answer;
+    updateCardState(q.id, checked, answer);
+  });
+
+  document.getElementById('close-title').value = entry.closing.title || '';
+  document.getElementById('close-1').value = entry.closing.c1 || '';
+  document.getElementById('save-msg').textContent = '';
+
+  const hasData = Object.keys(entry.checks).length > 0
+    || Object.values(entry.answers || {}).some(v => v)
+    || entry.closing.title || entry.closing.c1;
+  document.getElementById('gentle-notice').style.display = hasData ? 'block' : 'none';
+}
+
+function updateCardState(qid, checked, answer) {
+  const card = document.getElementById('card-' + qid);
+  if (!card) return;
+  card.classList.toggle('checked', checked);
+  card.classList.toggle('answered', !checked && !!answer.trim());
+}
+
+function toggleCheck(qid) {
+  const entry   = getEntry(currentDate);
+  const current = !!entry.checks[qid];
+  entry.checks[qid]   = !current;
+  if (!entry.answers) entry.answers = {};
+  if (!entry.closing) entry.closing = {};
+  setEntry(currentDate, entry);
+
+  document.getElementById('cb-' + qid).classList.toggle('active', !current);
+  updateCardState(qid, !current, entry.answers[qid] || '');
+  document.getElementById('gentle-notice').style.display = 'block';
+}
+
+function onAnswerInput(qid) {
+  const val   = document.getElementById('ans-' + qid).value;
+  const entry = getEntry(currentDate);
+  if (!entry.answers) entry.answers = {};
+  entry.answers[qid] = val;
+  setEntry(currentDate, entry);
+  updateCardState(qid, !!entry.checks[qid], val);
+}
+
+function autosave() {
+  const entry = getEntry(currentDate);
+  if (!entry.closing) entry.closing = {};
+  entry.closing.title = document.getElementById('close-title').value;
+  entry.closing.c1 = document.getElementById('close-1').value;
+  setEntry(currentDate, entry);
+}
+
+function saveEntry() {
+  autosave();
+  const msg = document.getElementById('save-msg');
+  msg.textContent = 'Saved. This entry is your evidence.';
+  msg.className = 'save-msg save-success';
+  document.getElementById('gentle-notice').style.display = 'block';
+  setTimeout(() => { msg.textContent = ''; }, 3000);
+}
+
+/* ─── STATS ──────────────────────────────────────────────────── */
+function completionPct(entry) {
+  const checked = Object.values(entry.checks || {}).filter(Boolean).length;
+  return Math.round((checked / QUESTIONS.length) * 100);
+}
+
+
+
+function renderStats() {
+const keys=Object.keys(db);
+let totalChecks=0;
+
+keys.forEach(d=>{
+totalChecks+=Object.values(db[d].checks||{}).filter(Boolean).length;
+});
+
+const days=document.getElementById('stat-days');
+const checks=document.getElementById('stat-checks');
+
+if(days) days.textContent=keys.length;
+if(checks) checks.textContent=totalChecks;
+}
+
+
+function calcCurrentStreak() {
+  let streak = 0;
+  let cursor = new Date(todayStr());
+  for (let i = 0; i < 365; i++) {
+    const str = cursor.toISOString().split('T')[0];
+    if (db[str]) { streak++; cursor.setDate(cursor.getDate() - 1); }
+    else if (i === 0) { cursor.setDate(cursor.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+function calcLongestStreak() {
+  const dates = Object.keys(db).sort();
+  if (!dates.length) return 0;
+  let max = 1, cur = 1;
+  for (let i = 1; i < dates.length; i++) {
+    const diff = (new Date(dates[i]) - new Date(dates[i-1])) / 86400000;
+    if (diff === 1) { cur++; max = Math.max(max, cur); }
+    else cur = 1;
+  }
+  return max;
+}
+
+/* ─── HISTORY ─────────────────────────────────────────────────── */
+function renderHistory() {
+  const list   = document.getElementById('history-list');
+  const search = (document.getElementById('history-search').value || '').toLowerCase();
+  const sort   = document.getElementById('history-sort').value;
+
+  let entries = Object.keys(db).map(date => ({ date, entry: db[date] }));
+
+  if (search) {
+    entries = entries.filter(({ date, entry }) => {
+      const txt = [
+        formatDateLong(date),
+        ...Object.values(entry.answers || {}),
+        ...Object.values(entry.closing || {}),
+      ].join(' ').toLowerCase();
+      return txt.includes(search);
+    });
+  }
+
+  if (sort === 'newest')     entries.sort((a, b) => b.date.localeCompare(a.date));
+  else if (sort === 'oldest') entries.sort((a, b) => a.date.localeCompare(b.date));
+  else entries.sort((a, b) => completionPct(b.entry) - completionPct(a.entry));
+
+  list.innerHTML = '';
+
+  if (!entries.length) {
+    list.innerHTML = `<div class="history-empty">
+      ${search ? 'No entries match that search.' : 'No reflections yet. Your first entry will appear here.'}
+    </div>`;
+    return;
+  }
+
+  entries.forEach(({ date, entry }) => {
+    const d       = new Date(date + 'T00:00:00');
+    const day     = d.toLocaleDateString('en-US', { day: '2-digit' });
+    const month   = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+    const pct     = completionPct(entry);
+    const checks  = Object.values(entry.checks || {}).filter(Boolean).length;
+    const dayTitle = entry.closing && entry.closing.title ? entry.closing.title.trim() : '';
+    const preview = dayTitle || getPreview(entry);
+
+    const el = document.createElement('div');
+    el.className = 'history-entry';
+    el.onclick = () => openEntry(date);
+    el.innerHTML = `
+      <div class="entry-date-badge">
+        <div class="entry-month">${month}</div>
+        <div class="entry-day">${day}</div>
+      </div>
+      <div class="entry-info">
+        <div class="entry-preview" style="font-weight:${dayTitle ? '600' : '400'};font-style:${dayTitle ? 'normal' : 'italic'};">${preview ? escapeHtml(preview) : '<em>No written reflection</em>'}</div>
+        <div class="entry-meta">${checks} of ${QUESTIONS.length} answered · ${pct}% complete</div>
+      </div>
+      <div style="flex-shrink:0">${renderRing(pct)}</div>
+    `;
+    list.appendChild(el);
+  });
+}
+
+function getPreview(entry) {
+  const closer = entry.closing && entry.closing.c1;
+  if (closer && closer.trim()) return escapeHtml(closer.slice(0, 120));
+  const ans = Object.values(entry.answers || {}).find(v => v && v.trim());
+  if (ans) return escapeHtml(ans.slice(0, 120));
+  return '';
+}
+
+function renderRing(pct) {
+  const r = 16, cx = 20, cy = 20;
+  const circ = 2 * Math.PI * r;
+  const dash  = (pct / 100) * circ;
+  const theme = document.documentElement.getAttribute('data-theme');
+  const trackColor = theme === 'dark' ? '#3a3025' : '#e0d5c0';
+  const textColor  = theme === 'dark' ? '#cfc3a8' : '#4a3f2e';
+  return `<svg width="40" height="40" viewBox="0 0 40 40">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${trackColor}" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#c07d57" stroke-width="3"
+      stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+      stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>
+    <text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="middle"
+      fill="${textColor}" font-size="8" font-family="Lora,serif">${pct}</text>
+  </svg>`;
+}
+
+/* ─── TRENDS ──────────────────────────────────────────────────── */
+
+function renderTrends() {
+const qCounts = {};
+QUESTIONS.forEach(q=>qCounts[q.id]=0);
+
+Object.values(db).forEach(entry=>{
+Object.entries(entry.checks||{}).forEach(([id,v])=>{
+if(v) qCounts[id]=(qCounts[id]||0)+1;
+});
+});
+
+const sorted=[...QUESTIONS].sort((a,b)=>(qCounts[b.id]||0)-(qCounts[a.id]||0));
+const max=Math.max(...Object.values(qCounts),1);
+
+const freqEl=document.getElementById('question-frequency');
+if(!freqEl)return;
+
+freqEl.innerHTML='<div class="section-label" style="margin-bottom:18px;">Question frequency</div>';
+
+sorted.forEach(q=>{
+const count=qCounts[q.id]||0;
+const pct=(count/max)*100;
+
+freqEl.innerHTML+=`
+<div class="freq-row">
+<div class="freq-question">${q.text}</div>
+<div class="freq-bar-wrap">
+<div class="freq-bar-fill" style="width:${pct}%"></div>
+</div>
+<div class="freq-count">${count}</div>
+</div>`;
+});
+}
+
+
+/* ─── ENTRY MODAL ─────────────────────────────────────────────── */
+function openEntry(date) {
+  const entry = db[date] || {};
+  const title = entry.closing && entry.closing.title ? entry.closing.title.trim() : '';
+  let html = `<div class="modal-date">
+    ${title ? `<div style="font-size:2rem;line-height:1.15;">${escapeHtml(title)}</div>` : ''}
+    <div style="font-size:1rem;margin-top:${title ? '8px' : '0'};opacity:.7;">${formatDateLong(date)}</div>
+  </div>`;
+
+  QUESTIONS.forEach(q => {
+    const checked = entry.checks && entry.checks[q.id];
+    const answer  = entry.answers && entry.answers[q.id];
+    if (!checked && !answer) return;
+    html += `<div class="modal-q-block">
+      <div class="modal-q-label">
+        ${checked ? '<span class="tick">✓</span>' : '<span style="color:var(--ink-faint)">—</span>'}
+        ${escapeHtml(q.text)}
+      </div>
+      ${answer ? `<div class="modal-q-answer">${escapeHtml(answer)}</div>` : ''}
+    </div>`;
+  });
+
+
+
+  const c = entry.closing || {};
+  if (c.c1) {
+    html += '<div class="modal-closing-block">';
+    html += `<div class="modal-closing-label">Today counted because:</div><div class="modal-closing-text">${escapeHtml(c.c1)}</div>`;
+    html += '</div>';
+  }
+
+  html += `
+  <div class="modal-footer">
+    <button class="modal-delete-btn" onclick="deleteEntry('${date}')">
+      🗑 Remove This Day
+    </button>
+  </div>
+`;
+
+document.getElementById('modal-inner').innerHTML = html;
+  document.getElementById('entry-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target.id === 'entry-modal') closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById('entry-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalDirect() {
+  document.getElementById('entry-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+let pendingDeleteDate = null;
+
+function deleteEntry(date) {
+  pendingDeleteDate = date;
+
+  document.getElementById("modal-inner").innerHTML = `
+    <div class="modal-date">
+      Remove Reflection?
+    </div>
+
+    <div style="
+      padding:10px 0 26px;
+      color:var(--ink-soft);
+      line-height:1.8;
+    ">
+      Are you sure you want to remove
+      <strong>${formatDateLong(date)}</strong>?
+
+      <br><br>
+
+      This action cannot be undone.
+    </div>
+
+    <div class="modal-footer">
+
+      <button
+        class="modal-delete-btn"
+        style="
+          background:transparent;
+          color:var(--ink-soft);
+          border:1px solid var(--border);
+        "
+        onclick="reopenDeletedEntry()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="modal-delete-btn"
+        style="
+          background:var(--burgundy);
+          color:white;
+        "
+        onclick="confirmDeleteEntry()"
+      >
+        🗑 Delete Day
+      </button>
+
+    </div>
+  `;
+}
+
+function confirmDeleteEntry() {
+  if (!pendingDeleteDate) return;
+
+  delete db[pendingDeleteDate];
+
+  saveDB();
+
+  renderHistory();
+  renderStats();
+  renderTrends();
+
+  if (pendingDeleteDate === currentDate) {
+    loadTodayPage();
+  }
+
+  closeModalDirect();
+
+  pendingDeleteDate = null;
+}
+
+function reopenDeletedEntry() {
+  if (!pendingDeleteDate) return;
+
+  const date = pendingDeleteDate;
+
+  pendingDeleteDate = null;
+
+  openEntry(date);
+}
+
+
+
+/* ─── BACKUP ──────────────────────────────────────────────────── */
+function exportJSON() {
+  const payload = { version: 1, exported: new Date().toISOString(), entries: db };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `reflection-for-me-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function triggerImport() {
+  document.getElementById('import-file').click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const data = JSON.parse(evt.target.result);
+      if (data.entries) { Object.assign(db, data.entries); saveDB(); }
+      alert('Import successful. Your reflections have been restored.');
+      loadTodayPage();
+    } catch(ex) {
+      alert('Could not read that file. Please use a valid export from this app.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function confirmDelete() {
+  if (confirm('This will permanently delete all your reflections. This cannot be undone.\n\nAre you absolutely sure?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    db = {};
+    alert('All history deleted. You can start fresh whenever you are ready.');
+    loadTodayPage();
+  }
+}
+
+/* ─── UTILS ───────────────────────────────────────────────────── */
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+
+function printReflection() {
+
+  const entry = getEntry(currentDate);
+
+  const safeClosing = entry.closing || {};
+  const safeAnswers = entry.answers || {};
+  const safeChecks = entry.checks || {};
+
+  const printable = document.createElement("div");
+
+  printable.innerHTML = `
+    <h1 style="
+      text-align:center;
+      margin-bottom:8px;
+      font-family:Georgia;
+    ">
+      ${escapeHtml(safeClosing.title || 'Reflection for Me')}
+    </h1>
+
+    <div style="
+      text-align:center;
+      color:#777;
+      margin-bottom:40px;
+    ">
+      ${formatDateLong(currentDate)}
+    </div>
+  `;
+
+  QUESTIONS.forEach(q => {
+
+    const checked = safeChecks[q.id];
+    const answer = safeAnswers[q.id];
+
+    if (!checked && !answer?.trim()) return;
+
+    printable.innerHTML += `
+      <div style="
+        margin-bottom:20px;
+        border-left:4px solid #9b5e3c;
+        padding-left:16px;
+      ">
+        <div style="font-weight:bold">
+          ${checked ? "✓ " : ""}
+          ${escapeHtml(q.text)}
+        </div>
+
+        ${
+          answer
+          ? `<div style="margin-top:10px;white-space:pre-wrap">
+              ${escapeHtml(answer)}
+            </div>`
+          : ""
+        }
+
+      </div>
+    `;
+  });
+
+  if (safeClosing.c1) {
+
+    printable.innerHTML += `
+      <hr>
+
+      <h2>Today Counted Because</h2>
+      <p>${escapeHtml(safeClosing.c1 || "")}</p>
+    `;
+  }
+
+  const original = document.body.innerHTML;
+
+  document.body.innerHTML = printable.outerHTML;
+
+  window.print();
+
+  location.reload();
+}
+
+/* ─── CUSTOM QUESTION MANAGEMENT ────────────────────────────── */
+function renderQuestionsPage() {
+  const list = document.getElementById('questions-list');
+  list.innerHTML = '';
+
+  QUESTIONS.forEach((q, idx) => {
+    const row = document.createElement('div');
+    row.style.cssText = `
+      display:flex;align-items:flex-start;gap:12px;
+      background:var(--card-gradient);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:20px 20px 20px 24px;
+      box-shadow:0 2px 8px var(--shadow);
+      position:relative;overflow:hidden;
+      transition:box-shadow .2s;
+    `;
+
+    // Left accent bar
+    const accent = document.createElement('div');
+    accent.style.cssText = `
+      position:absolute;left:0;top:0;bottom:0;width:3px;
+      background:var(--rust-light);border-radius:3px 0 0 3px;
+    `;
+    row.appendChild(accent);
+
+    // Number
+    const num = document.createElement('div');
+    num.style.cssText = `
+      flex-shrink:0;
+      font-family:'Cormorant Garamond',Georgia,serif;
+      font-size:1.4rem;font-weight:300;
+      color:var(--ink-faint);
+      min-width:28px;line-height:1.6;
+      margin-top:2px;
+    `;
+    num.textContent = idx + 1;
+    row.appendChild(num);
+
+    // Question text
+    const text = document.createElement('div');
+    text.style.cssText = `
+      flex:1;font-size:1.08rem;line-height:1.65;
+      color:var(--ink-mid);padding-top:4px;
+    `;
+    text.textContent = q.text;
+    row.appendChild(text);
+
+    // Delete button
+    const del = document.createElement('button');
+    del.title = 'Remove this question';
+    del.innerHTML = '✕';
+    del.style.cssText = `
+      flex-shrink:0;
+      width:36px;height:36px;
+      border-radius:10px;
+      border:1px solid var(--border-mid);
+      background:transparent;
+      color:var(--ink-faint);
+      font-size:1rem;line-height:1;
+      cursor:pointer;
+      transition:all .18s;
+      display:flex;align-items:center;justify-content:center;
+      margin-top:1px;
+    `;
+    del.onmouseenter = () => {
+      del.style.background = 'rgba(107,52,66,.08)';
+      del.style.color = 'var(--burgundy)';
+      del.style.borderColor = 'var(--burgundy)';
+    };
+    del.onmouseleave = () => {
+      del.style.background = 'transparent';
+      del.style.color = 'var(--ink-faint)';
+      del.style.borderColor = 'var(--border-mid)';
+    };
+    del.onclick = () => deleteCustomQuestion(q.id);
+    row.appendChild(del);
+
+    list.appendChild(row);
+  });
+
+  if (QUESTIONS.length === 0) {
+    list.innerHTML = `<div class="gentle-notice" style="text-align:center;">
+      No questions yet. Add your first one below.
+    </div>`;
+  }
+}
+
+function addCustomQuestion() {
+  const input = document.getElementById('new-question-input');
+  const text = (input.value || '').trim();
+  if (!text) { input.focus(); return; }
+
+  // Generate a unique id
+  const id = 'cq_' + Date.now();
+  QUESTIONS.push({ id, text });
+  saveQuestions();
+  buildQuestionGrid();
+  loadTodayPage();
+  renderQuestionsPage();
+
+  input.value = '';
+  input.focus();
+}
+
+function deleteCustomQuestion(qid) {
+  const idx = QUESTIONS.findIndex(q => q.id === qid);
+  if (idx === -1) return;
+  QUESTIONS.splice(idx, 1);
+  saveQuestions();
+  buildQuestionGrid();
+  loadTodayPage();
+  renderQuestionsPage();
+}
+
+function handleQuestionKeydown(e) {
+  // Ctrl+Enter or Cmd+Enter to add
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    addCustomQuestion();
+  }
+}
+
+/* ─── INIT ────────────────────────────────────────────────────── */
+function init() {
+  initTheme();
+  buildQuestionGrid();
+  loadTodayPage();
+}
+
+
+let calendarMonth=new Date();
+
+function changeMonth(delta){
+calendarMonth.setMonth(calendarMonth.getMonth()+delta);
+renderHistory();
+}
+
+renderHistory=function(){
+
+const list=document.getElementById('history-list');
+if(!list)return;
+
+list.innerHTML='';
+
+document.getElementById('calendar-month').textContent=
+calendarMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+
+const year=calendarMonth.getFullYear();
+const month=calendarMonth.getMonth();
+
+const first=new Date(year,month,1);
+const last=new Date(year,month+1,0);
+
+for(let i=0;i<first.getDay();i++){
+list.innerHTML+='<div class="calendar-empty"></div>';
+}
+
+for(let d=1;d<=last.getDate();d++){
+
+const date=
+`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+const entry=db[date];
+
+if(entry){
+
+const dayTitle = entry.closing && entry.closing.title ? entry.closing.title.trim() : '';
+const preview = dayTitle || getPreview(entry) || 'Reflection saved';
+
+list.innerHTML+=`
+<div class="history-entry" onclick="openEntry('${date}')">
+<div class="entry-day">${d}</div>
+<div class="entry-preview" style="font-weight:${dayTitle ? '600' : '400'};font-style:${dayTitle ? 'normal' : 'italic'};">${escapeHtml(preview)}</div>
+</div>`;
+}
+else{
+list.innerHTML+=`
+<div class="calendar-empty"><div>${d}</div></div>`;
+}
+}
+}
+
+init();
+</script>
+</body>
+</html>
+<style>
+.history-controls{
+display:none!important;
+}
+.stats-bar{
+grid-template-columns:repeat(2,1fr)!important;
+max-width:420px;
+margin-inline:auto;
+}
+</style>
+
+<style>
+.stats-bar{
+display:grid!important;
+grid-template-columns:repeat(2,minmax(160px,240px))!important;
+justify-content:center;
+gap:18px;
+}
+</style>
